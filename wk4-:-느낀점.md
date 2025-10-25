@@ -36,10 +36,14 @@ OrderDetail 객체는 new 대신 @Builder를 사용하도록 리팩토링하였�
 
 🎸 이외에.. 
 SecurityConfig에 CORS 설정을 추가 (CorsConfigurationSource).
+
 @RequiredArgsConstructor를 통한 의존성 주입 리팩토링 → 불필요한 생성자 제거.
+
 Controller 단 @RequestMapping 대신 전체 경로를 명시하는 구조의 장단점을 학습.
 → IDE 전역 검색 시 이점이 있다는 리뷰를 통해 설계적 관점을 배움.
+
 Lombok 사용 시 @AllArgsConstructor + @Builder 중복 정의는 불필요함을 확인.
+
 record DTO에 @NotBlank, @Schema 등 validation 및 문서화를 병행하여 안정성과 Swagger 문서 품질을 높임.
 
 단순히 "동작하는 코드"를 넘어서, 동시성·보안·확장성을 고려한 설계가 중요하다는 걸 배웠다.
