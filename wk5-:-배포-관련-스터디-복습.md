@@ -176,4 +176,58 @@ docker compose up -d // docker-compose.yml 파일에 적힌 컨테이너들을 �
 docker compose ps // compose로 올라간 컨테이너 상태를 볼 수 있습니다.(여러개)
 docker compose logs -f //실시간 로그를 확인
 ```
+---
+# CI/CD 구현
+- 수동 배포의 비효율때문에 도입, 개발한 코드를 빌드-테스트-배포까지 하는 파이프라인
+
+### Pipeline
+- all-in-one ; 빌드~배포를 하나로 처리
+- split pipeline ; 안정적이고 재사용 가능하나 설정 복잡
+- environment 기반 배포 ; 환경별로 dev, staging, prod 등과 같이 분리
+
+### 빌드 캐시 최적화
+- 클린빌드는 비효율적이므로 gradle cache, docker layer의 caching을 활용할 수 있다.
+```
+- name: Cache Gradle
+  uses: actions/cache@v4
+  with:
+    path: ~/.gradle/caches
+    key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
+```
+
+### 헬스체크 및 알림 연동
+(8398a7/action-slack, rtCamp/action-slack-notify) 등으로 가능하다.
+
+# github Actions
+## event 기반 트리거
+- push(코드 푸시)
+- pull request(생성, 업데이트)
+- schedule(cron형식)
+- workflow dispatch(수동 실행)
+- release(릴리스 실행)
+- workflow_call(타 workflow 호출)
+- repository_dispatch(외부 시스템 트리거와 연동시 사용(terraform, jenkins))
+
+## runner
+- 가상 환경인 runner에서 작동하는데
+1. 호스팅 runner(깃헙 제공 가상머신, ubuntu-latest/windows-latest)
+2. 셀프 호스팅 runner(사용자의 서버에서 실행)
+
+ubuntu-latest에서 build → self-hosted runner (EC2)에서 deploy 하는 경우도 많다고 한다
+
+- 멀티 환경 빌드
+java 버전 모두에서 빌드되는지 확인하려면 matrix strategy를 쓰면 된다고 한다
+```
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: [17, 21]
+        os: [ubuntu-latest, windows-latest]
+    name: Build with Java ${{ matrix.java }} on ${{ matrix.os }}
+```
+
+
+
 
