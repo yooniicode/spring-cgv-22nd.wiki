@@ -89,3 +89,91 @@ ENTRYPOINT ["java", "-jar", "app.jar"] # 자동으로 실행할 명령을 지정
 3. Availability zone 1, 2 각 가용영역의 인스턴스를 인식해 부하를 분산
   - 한 리전에 장애가 발생해도 다른 존으로 트래픽을 자동 전환함
 4. ALB가 타겟 그룹안의 인스턴스에 대해서도 Health Check
+
+---
+
+## 수동 배포
+
+```yml
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+```
+
+- env, yml, dockerfile 적어준다.
+```Dockerfile
+FROM openjdk:17
+ARG JAR_FILE=/build/libs/*.jar
+COPY ${JAR_FILE} app.jar
+ENTRYPOINT ["java","-jar", "/app.jar"]
+```
+
+- 여러개의 컨테이너를 띄울때 docker compose를 쓰게 된다.
+- 레디스, mysql, 그라파나 등등 필요할때 ... ^^
+
+### 로컬에서 빌드 후 배포
+```Shell
+./gradlew bootJar // jar로 패키징, 앞에 clean 붙이면 클린빌드
+```
+```bash
+docker build -t [본인도커아이디]/[리포지토리명] .
+docker images // 도커 이미지가 잘 생성 되었는지 확인 가능합니다.
+docker push [본인도커아이디]/[리포지토리명]
+```
+
+- 이후 ec2 접근하여
+```bash
+sudo apt update
+```
+
+- 스왑메모리? ram이 모자라기 때문에 디스크 공간을 이용하여 부족한 메모리를 대체하는 것
+
+```bash
+# swapfile 메모리를 할당
+sudo dd if=/dev/zero of=/swapfile bs=128M count=16
+
+# swapfile 권한 세팅 (READ, WRITE)
+sudo chmod 600 /swapfile
+
+# swap 공간 생성 (Make swap)
+sudo mkswap /swapfile
+
+# swap 공간에 swapfile 추가하여 즉시 사용할 수 있도록
+sudo swapon /swapfile
+
+# /etc/fstab vi 에디터 열기
+sudo vi /etc/fstab
+
+# 파일의 맨 끝 다음줄에 아래 명령어 작성
+/swapfile swap swap defaults 0 0
+```
+
+- 이후 free 명령어로 할당 확인 가능
+
+### 도커 설치 및 pull 후 실행
+
+sudo docker pull [본인도커아이디]/[리포지토리명]
+sudo docker run -d --name test -p 80:8080 [본인도커아이디]/[리포지토리명]
+
+- ec2의 80번 포트를 8080으로 연결하는 것 !!
+
+### Docker compose 기반 배포
+```yml
+services:
+  app:
+    image: [본인도커ID]/[리포지토리명]:latest
+    container_name: test
+    ports:
+      - "80:8080"
+    env_file: .env
+    restart: unless-stopped
+```
+이렇게 하면 실행방법이 변경된다.. 
+```bash
+docker compose up -d // docker-compose.yml 파일에 적힌 컨테이너들을 실행
+docker compose ps // compose로 올라간 컨테이너 상태를 볼 수 있습니다.(여러개)
+docker compose logs -f //실시간 로그를 확인
+```
+
