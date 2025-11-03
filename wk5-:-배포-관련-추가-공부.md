@@ -59,6 +59,7 @@ VPC를 /16 같은 넉넉한 범위로 잡아두면 /24짜리 subnet을 계속 �
 
 ---
 <img width="550" height="406" alt="image" src="https://github.com/user-attachments/assets/d4a25609-a991-40a1-9599-8c7b09a10385" />
+# 으악!!! ㅠㅠ
 
 ## 고민해볼것
 
